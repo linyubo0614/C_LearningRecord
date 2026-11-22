@@ -54,8 +54,6 @@ int main(void) {
         mis[x][y]-=t;
         mis[y][x]-=t;
     }
-
-    // 剩下的错位都是三个相互错位的（形如1的位置放2，2的位置放3，3的位置放1），每3个错位需要2次交换
     int remaining=0;
     for (int i=1;i<=3;i++)
     {
