@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @brief 使用动态栈检查花括号与方括号的嵌套关系。
+ * @details 进阶版同时跟踪双引号和转义状态。两版的校验范围均限于括号及相关状态。
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,6 +15,7 @@ typedef struct {
 
 // 栈结构体（动态扩容，避免固定容量限制）
 typedef struct {
+    // data 由栈持有。非空时，有效元素位于下标 0 至 top。
     StackElem* data;     // 栈数据数组
     int top;             // 栈顶指针（-1表示空栈）
     int capacity;        // 当前栈容量
@@ -28,6 +34,10 @@ int stackIsEmpty(const Stack* stack);
 
 // ----------------------------// 学生需实现的栈接口// ----------------------------
 // 1. 初始化栈（指定初始容量和最大容量）
+/**
+ * @pre stack 指向可写的栈对象，其旧缓冲区已由调用方处理。
+ * @return 容量参数非法或初次分配失败时返回 STACK_MEM_ERR。
+ */
 StackResult stackInit(Stack* stack, int init_capacity, int max_capacity){
     // 学生实现：
     // 步骤1：检查init_capacity和max_capacity合法性（init <= max，且均>0）
@@ -53,6 +63,11 @@ StackResult stackInit(Stack* stack, int init_capacity, int max_capacity){
 }
 
 // 2. 压栈（将数据存入栈）
+/**
+ * @param stack 已成功初始化的栈。
+ * @param bracket 待保存的括号字符。
+ * @param position 字符在输入中的字节下标。
+ */
 StackResult stackPush(Stack *stack, char bracket, int position)
 {
     // 学生实现：
@@ -73,6 +88,7 @@ StackResult stackPush(Stack *stack, char bracket, int position)
         {
             new_capacity = stack->max_capacity;
         }
+        // 通过临时指针接收 realloc 结果，失败时保留原缓冲区和栈内容。
         StackElem *result = (StackElem *)realloc(stack->data,new_capacity * sizeof(StackElem));
         if(result==NULL)
         {
@@ -90,6 +106,9 @@ StackResult stackPush(Stack *stack, char bracket, int position)
     return STACK_OK;
 }
 // 3. 弹栈（取出栈顶元素，通过elem输出）
+/**
+ * @param[out] elem 成功时接收旧栈顶，空栈时保持原值。
+ */
 StackResult stackPop(Stack* stack, StackElem* elem)
 {
     // 学生实现：
@@ -106,6 +125,9 @@ StackResult stackPop(Stack* stack, StackElem* elem)
     return STACK_OK;
 }
 // 4. 查看栈顶
+/**
+ * @param[out] elem 成功时接收栈顶副本，调用不会改变栈深度。
+ */
 StackResult stackPeek(Stack* stack, StackElem* elem) {
     // 学生实现：
     // 步骤1：检查栈是否空（stackIsEmpty），空则返回STACK_EMPTY
@@ -127,6 +149,10 @@ int stackIsEmpty(const Stack* stack){
 }
 
 // 6. 销毁栈（释放内存）
+/**
+ * @pre stack 已成功初始化，每次初始化对应一次销毁。
+ * @note 销毁后需要重新初始化才能继续使用。
+ */
 void stackDestroy(Stack* stack) {
     // 学生实现：释放stack->data的内存，重置top=-1、capacity=0
     free(stack->data);
@@ -151,6 +177,10 @@ int isBracketMatch(char left, char right) {
 
 
 // 栈基础版本实现
+/**
+ * @return 扫描到末尾且栈为空时返回 1，空输入也返回 1。
+ * @note 基础版直接检查所有括号字符，包括引号内的括号。
+ */
 int jsonBracketCheckBasic(const char *json_str) {
     // 学生实现：
     // 步骤1：处理边界情况（json_str为NULL或空字符串，返回1）
@@ -175,11 +205,13 @@ int jsonBracketCheckBasic(const char *json_str) {
     {
         if(isLeftBracket(json_str[i]))
         {
+            // 当前基础版未检查压栈返回值，容量或分配失败时继续扫描。
             stackPush(&stack,json_str[i],i);
         }
         if(isRightBracket(json_str[i]))
         {
             StackElem peek;
+            // 两个早退分支直接返回；栈释放位于扫描完成后的路径。
             if (stackPop(&stack, &peek) != STACK_OK)
             {
                 return 0; // 右括号没有对应左括号
@@ -201,6 +233,9 @@ int jsonBracketCheckBasic(const char *json_str) {
 
 // 栈进阶版本实现
 // 学生任务：学习状态管理，理解字符串内的括号不应该参与匹配，同时处理转义字符
+/**
+ * @return 括号配对且扫描结束时已离开字符串则返回 1，失败返回 0。
+ */
 int jsonBracketCheckAdvanced(const char *json_str)
 {
     // 学生实现：
@@ -233,6 +268,7 @@ int jsonBracketCheckAdvanced(const char *json_str)
     int result = 1;
     int len = (int)strlen(json_str);
 
+    // escape 仅在字符串内部使用，为真时跳过当前字符的语法含义。
     for (int i = 0; i < len; i++)
     {
         char c = json_str[i];
@@ -264,6 +300,7 @@ int jsonBracketCheckAdvanced(const char *json_str)
             // 没进，同基础版
             else if (isLeftBracket(c))
             {
+                // 通过记录失败状态并跳出循环，继续走函数末尾的统一释放路径。
                 if (stackPush(&stack, c, i) != STACK_OK)
                 {
                     result = 0;
@@ -298,6 +335,7 @@ int jsonBracketCheckAdvanced(const char *json_str)
 int main(){
     char str[100];
     // 输入JSON字符串
+    // 两次检查共用同一输入。%s 读取到空白即停止，调用方须限制输入长度。
     scanf("%s", str); 
     // 栈基础版
     int result1 = jsonBracketCheckBasic(str);

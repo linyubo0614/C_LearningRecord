@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief 通过内嵌成员与指针成员两种写法对照结构体的成员访问。
+ */
 /*
 #include <stdio.h>
 
@@ -38,6 +42,7 @@ int main()
 #include <stdio.h>
 #include <stdlib.h>
 
+// 独立定义日期对象，学生记录通过地址引用它。
 typedef struct date
 {
     int year;
@@ -45,6 +50,7 @@ typedef struct date
     int day;
 } DATE;
 
+// 活动版本中的 birthday 指向单独分配的 DATE，日期生命周期由调用代码管理。
 typedef struct student
 {
     long studentID;
@@ -62,6 +68,7 @@ int main()
     stu1.birthday = (DATE *)malloc(sizeof(DATE));
 
     // 结构体指针 → 用 ->
+    // 先用点号取出学生的 birthday 指针，再通过箭头访问它指向的日期字段。
     stu1.birthday->year  = 1991;
     stu1.birthday->month = 5;
     stu1.birthday->day   = 19;
@@ -81,6 +88,7 @@ int main()
        stu1.birthday->day);
 
 
+    // 日期数据已输出，此处结束动态日期对象的生命周期。
     free(stu1.birthday);
     return 0;
 }

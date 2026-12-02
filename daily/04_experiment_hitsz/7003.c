@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief 计算只含 1、2、3 的序列变为升序所需的最少交换次数。
+ */
 #include <stdio.h>
 
 #define MAXN 1005
@@ -6,6 +10,7 @@ int main(void) {
     int n;
     int a[MAXN];
     int sorted[MAXN];
+    // 计数以元素值直接做下标，输入值域为 1 至 3。
     int count[4] = {0};
 
     scanf("%d", &n);
@@ -25,6 +30,7 @@ int main(void) {
     }
 
     // 错位
+    // mis[x][y] 表示目标值为 y 的位置上当前放了 x 的数量。
     int mis[4][4] = {0};
     for (int i = 0; i < n; i++) {
         if (a[i] != sorted[i]) {
@@ -48,6 +54,7 @@ int main(void) {
         int y=pairs[p][1];
 
         // 取出较小的
+        // 两种方向的错位每配对一次，就能用一次交换修正两个位置。
         int t=mis[x][y]<mis[y][x]?mis[x][y]:mis[y][x];
         ans+=t;
 
@@ -66,6 +73,7 @@ int main(void) {
         }
     }
 
+    // 双向错位抵消后，剩余错位只能组成三元环，每个环需要两次交换。
     ans+=(remaining/3)*2;
 
     printf("%d\n",ans);

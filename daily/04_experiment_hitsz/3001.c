@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief 稳定拆分奇偶序列、交替输出并合并相邻重复值。
+ */
 #include <stdio.h>
 /**
  * 本任务
@@ -12,6 +16,7 @@ int main(void) {
         return 0;
     }
 
+    // 输入约定 n 为非负数，n == 0 已提前返回以避开零长度数组。
     int arr[n];
     for (int i = 0; i < n; i++) {
         scanf("%d", &arr[i]);
@@ -35,6 +40,7 @@ int main(void) {
     int last;                  // 上一个输出的值
     int first = 1;             // 是否是第一个输出
 
+    // 每轮优先消费一个偶数，再消费一个奇数。偶数耗尽后继续消费剩余奇数。
     while (i < oucount || j < jicount) {
         int x;
         // 如果还有偶数就先取偶数
@@ -47,6 +53,7 @@ int main(void) {
         }
 
         // 去重
+        // last 保存最近一次实际输出的值，first 为真时通过短路跳过读取 last。
         if (first || x != last) {
             if (!first) 
             {
@@ -58,6 +65,7 @@ int main(void) {
         }
 
         // 再取奇数（如果还有）
+        // 第二次取数沿用同一个 last，因此跨奇偶步骤也遵循相邻去重规则。
         if (j < jicount) {
             x = ji[j++];
             if (first || x != last) {

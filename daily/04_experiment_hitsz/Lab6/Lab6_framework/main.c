@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief 运行交互式反应时间实验，并读写本地文本成绩。
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,6 +35,7 @@ void wait_random_seconds(int min_s, int max_s);
 
 int main(void)
 {
+    // 只有 records 的前 count 项是有效成绩，由载入和追加路径维护。
     Record records[MAX_RECORDS];
     int count;
     int choice;
@@ -76,6 +81,7 @@ int main(void)
             }
 
             printf("Save this record? (y/n): ");
+            // 菜单数字后的残留输入已清理，这里读入保存确认行的第一个字符。
             int ch = getchar();
             clear_input_buffer();
 
@@ -117,7 +123,9 @@ void clear_input_buffer(void)
 /* 随机等待 min_s ~ max_s 秒 */
 void wait_random_seconds(int min_s, int max_s)
 {
+    // 两个端点均计入随机范围，调用方保证 min_s 小于或等于 max_s。
     int delay = rand() % (max_s - min_s + 1) + min_s;
+// Windows Sleep 接收毫秒，POSIX sleep 接收秒。
 #ifdef _WIN32
     Sleep(delay * 1000);
 #else
@@ -140,6 +148,7 @@ int play_game(void)
     fflush(stdout);   // 确保提示立刻显示
 
     // 开始计时
+    // 此实现使用 C 库的 clock 计数；它的时间语义取决于运行环境。
     start = clock();
 
     // 等待玩家按下 Enter（读到 '\n' 结束）
@@ -148,6 +157,7 @@ int play_game(void)
         // 什么也不做，只是等待回车
     }
 
+    // 读到换行或 EOF 都会结束等待，并进入时间差计算。
     end = clock();
 
     elapsed_ms = (double)(end - start) * 1000.0 / CLOCKS_PER_SEC;
@@ -190,12 +200,14 @@ int load_records(Record rec[], int max_count)
     }
     for(count=0;count<max_count;)
     {
+        // 读取宽度给三个字符串字段各留出了末尾终止符的空间。
         int quiet=fscanf(fptxt,"%19s %d %10s %8s", 
            rec[count].name, 
            &rec[count].ms, 
            rec[count].date,
            rec[count].time_str);
 
+        // 只有完整读取四项才计入有效记录，遇到首条解析失败时结束加载。
         if(quiet==4)
         {
             count++;
@@ -225,6 +237,7 @@ void show_records(const Record rec[], int count)
     printf("%-6s %-12s %-15s %s\n", "编号", "姓名", "反应时间(ms)", "记录时间");
     printf("--------------------------------------------------\n");
 
+    // 序号从 1 开始显示，数组仍按从 0 开始的下标访问。
     for(int i=0;i<count;i++)
     {
         printf("%-6d %-12s %-15d %-s %s\n",
@@ -253,6 +266,7 @@ void show_records(const Record rec[], int count)
 int add_record(Record rec[], int *count, int ms)
 {
     // TODO-3: 在此处实现追加记录并写入文件的逻辑
+    // 调用方需提供剩余记录容量，姓名输入占用的字节数须小于 name 的容量。
     // 获取名字
     printf("请输入名字(不含空格):\n");
     scanf("%s",rec[*count].name);
@@ -262,9 +276,11 @@ int add_record(Record rec[], int *count, int ms)
     rec[*count].ms = ms;
     time_t t = time(NULL);
     struct tm *tm_info = localtime(&t);
+    // 本地时间的年份从 1900 开始计数，月份从 0 开始计数，记录前转换为自然日期。
     sprintf(rec[*count].date, "%04d-%02d-%02d", tm_info->tm_year + 1900, tm_info->tm_mon + 1, tm_info->tm_mday);
     sprintf(rec[*count].time_str,"%02d:%02d:%02d",tm_info->tm_hour,tm_info->tm_min,tm_info->tm_sec);
 
+    // 追加模式保留已有记录。当前实现仅在文件打开失败时返回写入错误。
     FILE *fptxt = fopen(SCORE_FILE, "a");
     if(fptxt==NULL)
     {
@@ -278,6 +294,7 @@ int add_record(Record rec[], int *count, int ms)
             rec[*count].time_str);
 
     fclose(fptxt);
+    // 递增有效记录数后，新记录才会出现在内存成绩列表中。
     (*count)++;
     return 1;
 

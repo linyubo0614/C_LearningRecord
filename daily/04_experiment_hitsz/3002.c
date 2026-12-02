@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief 按订单分配座位，优先同排连座，找不到连座时按座号选空座。
+ */
 #include <stdio.h>
 
 int main(void) {
@@ -9,6 +13,7 @@ int main(void) {
     int occupied[21][5] = {0};
     char names[5] = {'A', 'B', 'C', 'D', 'F'};
 
+    // occupied 跨订单保留，某个订单占用的座位会影响后续订单。
     for (int q = 0; q < m; q++) {
         int k;
         scanf("%d", &k);
@@ -21,6 +26,7 @@ int main(void) {
         // 1.优先找同一排连续 k 个空座位
         for (int r = 1; r <= 20 && !found; r++) 
         {
+            // 候选起始列最多到 5 - k，保证整段座位都落在这一排。
             for (int s = 0; s <= 5 - k; s++) 
             {
                 int ok = 1;
@@ -41,6 +47,7 @@ int main(void) {
             }
         }
 
+        // printed 记录本订单是否已有输出，用于只在座号之间加空格。
         int printed = 0;
 
         if (found) 
@@ -62,6 +69,7 @@ int main(void) {
         {
             int need = k;
             // 逐个检索空座位
+            // 按行号和本排列标顺序扫描。余座不足时，现有分支会输出实际找到的空座。
             for (int r = 1; r <= 20 && need > 0; r++)
             {
                 for (int s = 0; s < 5 && need > 0; s++) 
