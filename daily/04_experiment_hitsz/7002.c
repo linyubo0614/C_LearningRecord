@@ -28,7 +28,7 @@ int main() {
 
 // 你需要实现的函数
 void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
-    // 先把最早出现的 k 个位置当作候选。数组存的是位置，用这些位置去原数组里取分数。
+    // 先把最早出现的k个存满，只存位置编号，不存 兴趣值 
     for (int i = 0; i < k; i++) {
         top_k_index[i] = i;
     }
@@ -37,12 +37,13 @@ void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
     for (int i = 0; i < k - 1; i++) 
     {
         // 相邻的两个候选若左边分数小，就交换它们的位置。每一轮把较小的候选往右推。
+        // 冒泡排序
         for (int j = 0; j < k - 1 - i; j++) 
         {
             if (interest[top_k_index[j]] < interest[top_k_index[j + 1]]) {
-                int t = top_k_index[j];
+                int temp = top_k_index[j];
                 top_k_index[j] = top_k_index[j + 1];
-                top_k_index[j + 1] = t;
+                top_k_index[j + 1] = temp;
             }
         }
     }
@@ -54,7 +55,7 @@ void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
         {
             top_k_index[k-1] = i;
 
-            // 新候选先放在末尾，再和左边的人比较。比左边分数高就向前换一格，直到位置合适。
+            // 新候选先放在末尾，再和左边的人比较。比左边分数高就向前换一格，直到位置合适，满足降序
             for (int j = k-1; j > 0; --j) 
             {
                 if (interest[top_k_index[j]]>interest[top_k_index[j - 1]])

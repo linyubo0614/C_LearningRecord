@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 int main(void) {
+    // 购票次数
     int m;
     if (scanf("%d", &m) != 1) return 0;
 
@@ -12,6 +13,7 @@ int main(void) {
     char names[5] = {'A', 'B', 'C', 'D', 'F'};
 
     // 占座表放在循环外，前一组预约过的位置对后一组仍然是已占状态。
+    // 对于m次买票，每次买k张
     for (int q = 0; q < m; q++) {
         int k;
         scanf("%d", &k);
@@ -25,18 +27,20 @@ int main(void) {
         for (int r = 1; r <= 20 && !found; r++) 
         {
             // 控制起始下标，使 k 个连续位置都落在本排。
+            // 检索到5-k就行，如果s=6-k，那就只剩下k-1个空位了，不可能坐得下
             for (int s = 0; s <= 5 - k; s++) 
             {
                 int ok = 1;
                 for (int t = 0; t < k; t++) 
                 {
+                    // 如果这些座位有某个已经被占据了，那就break
                     if (occupied[r][s + t]) 
                     {
                         ok = 0;
                         break;
                     }
                 }
-                // 找到第一段全空的座位就记住它。found 让外层也停止继续找。
+                // 找到第一段全空的座位就记住它（后面用于登记占位表）。found 让外层也停止继续找。
                 if (ok) {
                     startRow = r;
                     startCol = s;
@@ -49,6 +53,7 @@ int main(void) {
         // 一条订单的第一个座位号直接打印，后面的才在前面加一个空格。
         int printed = 0;
 
+        // 找到了登记占位表，并且打印
         if (found) 
         {
             // 安排在同一排连续座位
@@ -76,6 +81,7 @@ int main(void) {
                     if (!occupied[r][s]) 
                     {
                         occupied[r][s] = 1;
+                        // 第一行的第一次输出前面没有空格
                         if (printed) 
                         {
                             printf(" ");

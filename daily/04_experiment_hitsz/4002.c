@@ -33,6 +33,7 @@ int main()
     // p 指向还没处理的输入。每一轮先找下一个单词的开头，再读完整的单词。
     while (*p != '\0')
     {
+        // 如果既不是末尾也不是a-z，A-Z之间的字符（不是正常句子该有的成分），跳过
         while (*p != '\0' && !((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')))
         {
             p++;
@@ -44,6 +45,7 @@ int main()
         char *q = temp;
         while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z'))
         {
+            // 转为小写，同时记录入temp
             *q = tolower(*p);
             p++;
             q++;
@@ -54,7 +56,9 @@ int main()
         // 单词还没存过时才加入列表，并增加计数。
         if (!is_word_exist(words, count, temp))
         {
+            // 存入列表
             strcpy(words[count], temp);
+            // 计数加一
             count++;
         }
     }

@@ -37,7 +37,6 @@ Node* createNode(const char* name, int level) {
 
 // Request操作：入队（带优先级插入）
 // 参数：q-队列，name-用户名，level-等级
-// @linyubo0614
 void request(Queue* q, const char* name, int level) {
     Node* newNode = createNode(name, level);
     // 队列为空，直接加入
@@ -48,7 +47,6 @@ void request(Queue* q, const char* name, int level) {
         return;
     }
     // 插入逻辑：高等级插在低等级用户前面，同等级则排在后面
-    // TODO：请按照该部分的要求补全代码
     // curr 寻找第一个应排在新用户后面的人，prev 始终跟在 curr 前面，记住插入点前的节点。
     Node* prev=NULL;
     Node* curr=q->front;
@@ -60,18 +58,19 @@ void request(Queue* q, const char* name, int level) {
         prev=curr;
         curr=curr->next;
     }
-    // 如果 prev 为空，插入点在最前面。让新节点连到旧队首，再把队首指向自己。
+    // 第1种情况：如果 prev 为空，插入点在最前面。让新节点连到旧队首，再把队首指向自己。
     if(prev==NULL)
     {
         newNode->next=curr;
         q->front=newNode;
     }
-    // 如果走到 curr 为空，说明应该加在最后。把旧尾节点的 next 连过来，再移动队尾。
+    // 第2种情况：如果走到 curr 为空，说明应该加在最后。把旧尾节点的 next 连过来，再移动队尾。
     else if(curr==NULL)
     {
         prev->next=newNode;
         q->rear=newNode;
     }
+    // 第3种情况：
     else
     {
         prev->next=newNode;
@@ -122,6 +121,7 @@ void removeUser(Queue* q, const char* name) {
     // 删除指定用户，注意考虑队头和队尾的情况
     // TODO：请完善该部分代码
     // 删队首时移动 front。删队尾时移动 rear。删中间时让前一位直接连到后一位。
+    // 删掉队首
     if(prev==NULL)
     {
         q->front=q->front->next;
@@ -130,6 +130,7 @@ void removeUser(Queue* q, const char* name) {
             q->rear=NULL;
         }
     }
+    // 删掉队尾
     else if(curr->next==NULL)
     {
         prev->next=NULL;
@@ -157,6 +158,7 @@ void display(Queue* q) {
     while (curr != NULL) {
         printf("用户名: %-10s | level: %d\n", curr->name, curr->level);
         // TODO：请完善剩余代码逻辑
+        // 指针向后移动就行
         curr=curr->next;
     }
 }
@@ -184,10 +186,13 @@ int main() {
                 printf("无效的用户等级，请输入 1（普通） 2（VIP） 3（SVIP）。\n");
                 continue;
             }
+            // 带着优先级插入
             request(&q, name, level);
             printf("用户 %s (level=%d) 已加入队列。\n", name, level);
 
-        } else if (strcmp(command, "Download") == 0) {
+        } 
+        else if (strcmp(command, "Download") == 0) 
+        {
             download(&q);
 
         } else if (strcmp(command, "Remove") == 0) {

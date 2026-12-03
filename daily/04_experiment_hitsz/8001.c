@@ -37,17 +37,21 @@ StackResult stackInit(Stack* stack, int init_capacity, int max_capacity){
     // 步骤3：初始化top=-1，capacity=init_capacity，max_capacity=max_capacity
     // 步骤4：返回对应结果（STACK_OK/STACK_MEM_ERR）
     // 栈需要一个正的初始容量，最大容量至少和它一样大。参数不满足时不分配内存。
+
+    // 检查
     if((init_capacity > max_capacity) || init_capacity <=0 || max_capacity <=0)
     {
         return STACK_MEM_ERR;
     }
 
-    stack->data=(StackElem*)malloc(init_capacity*sizeof(StackElem));
+    // 分配内存，
+    stack->data=malloc(init_capacity*sizeof(StackElem));
     if (stack->data == NULL)
     {
         return STACK_MEM_ERR;
     }
 
+    // 初始化
     stack->top=-1;
     stack->capacity=init_capacity;
     stack->max_capacity=max_capacity;
@@ -64,6 +68,8 @@ StackResult stackPush(Stack *stack, char bracket, int position)
     // 步骤3：栈顶指针+1，存入bracket和position
     // 步骤4：返回STACK_OK
     // top + 1 是下一格的位置。如果已经达到当前容量，先尝试把数组扩大。
+
+    // 如果满了才先扩容再进行后续操作
     if ((stack->top + 1) >= stack->capacity)
     {
         // 已达最大容量,无法扩容
@@ -72,14 +78,15 @@ StackResult stackPush(Stack *stack, char bracket, int position)
             return STACK_FULL;
         }
         // 还没满，尝试扩容
-        // 每次只多申请一格，扩到最大容量时后面再有括号就放不进去。
+        // 每次只多申请一格
         int new_capacity=stack->capacity+1;
+        // 限幅，无法超过最大容量
         if (new_capacity > stack->max_capacity) 
         {
             new_capacity = stack->max_capacity;
         }
-        // 用 result 暂存新地址。realloc 失败时旧地址仍能用，不能直接用结果覆盖旧地址。
-        StackElem *result = (StackElem *)realloc(stack->data,new_capacity * sizeof(StackElem));
+        // 用 result 暂存新地址。保证realloc 失败时旧地址仍能用
+        StackElem *result =realloc(stack->data,new_capacity * sizeof(StackElem));
         if(result==NULL)
         {
             return STACK_MEM_ERR;
@@ -89,6 +96,7 @@ StackResult stackPush(Stack *stack, char bracket, int position)
         stack->capacity = new_capacity; // 更新容量
     }
 
+    // 没有满的话，栈顶指针+1，同时存入新元素
     stack->top++;
     stack->data[stack->top].bracket = bracket;
     stack->data[stack->top].position = position;
@@ -108,6 +116,7 @@ StackResult stackPop(Stack* stack, StackElem* elem)
     {
         return STACK_EMPTY;
     }
+    // 如果没有空的话，取出栈顶数据，同时栈顶指针递减
     *elem=stack->data[stack->top];
     stack->top--;
     return STACK_OK;
@@ -122,6 +131,7 @@ StackResult stackPeek(Stack* stack, StackElem* elem) {
     {
         return STACK_EMPTY;
     }
+    // 与弹栈的区别是不用将指针递减
     *elem=stack->data[stack->top];
     return STACK_OK;
 
@@ -130,6 +140,7 @@ StackResult stackPeek(Stack* stack, StackElem* elem) {
 // 5. 判空（返回1表示空，0表示非空）
 int stackIsEmpty(const Stack* stack){
     // 学生实现：返回stack->top == -1 ? 1 : 0
+    // 看一下top是不是-1就行
     return stack->top==-1?1:0;
 }
 
@@ -189,11 +200,12 @@ int jsonBracketCheckBasic(const char *json_str) {
         if(isRightBracket(json_str[i]))
         {
             StackElem peek;
-            // 空栈或括号类型不匹配时直接返回，这两条路径没有释放栈。
+            // 空栈（也就是一来就是右括号，在此之前无左括号）
             if (stackPop(&stack, &peek) != STACK_OK)
             {
                 return 0; // 右括号没有对应左括号
             }
+            // 括号类型不匹配
             if(!isBracketMatch(peek.bracket, json_str[i]))
             {
                 return 0;
@@ -239,16 +251,17 @@ int jsonBracketCheckAdvanced(const char *json_str)
         return 0;
 
     // in_string 记录是否在引号内，escape 记录当前字符是否被转义。
-    int in_string = 0; // 是否在 "..." 内
-    int escape = 0;    // 当前字符是否为转义字符
+    int in_string = 0; ///< 是否在双引号内
+    int escape = 0;    ///< 当前字符是否为转义字符
     int result = 1;
     int len = (int)strlen(json_str);
 
     for (int i = 0; i < len; i++)
     {
         char c = json_str[i];
-        // 进入字符串
+
         // 在字符串里只处理转义和退出双引号的时机，其他字符即使是括号也跳过。
+        // 如果在双引号内
         if (in_string)
         {
             // 是否在转义
@@ -266,6 +279,7 @@ int jsonBracketCheckAdvanced(const char *json_str)
             }
             // 字符串内的括号都不参与匹配
         }
+        // 如果不在双引号内
         else
         {
             // 是否进入字符串

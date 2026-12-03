@@ -13,10 +13,11 @@ int main()
 
     scanf("%s %s", num1, num2);
 
+    // 获取位数
     int len1 = strlen(num1);
     int len2 = strlen(num2);
 
-    // 倒着读取数字串，让个位放在下标 0；字符减去 '0' 得到数字。
+    // 倒着读取数字串，方便计算，让个位放在下标 0；字符减去 '0' 得到数字。（ASCII的规则，数字从‘0’开始）
     for (int i = 0; i < len1; i++)
     {
         a[i] = num1[len1 - 1 - i] - '0';
@@ -29,21 +30,21 @@ int main()
     // 只算到最长数字的最高位。较短的数组已初始化为 0，所以缺少的高位会当作 0。
     int maxLen = (len1 > len2) ? len1 : len2;
 
-    int jinwei = 0;
+    int carry = 0;
 
-    // 两位数字与进位相加，余数存本位，商留给下一位。
+    // 两位数字与进位相加，除以10，余数存本位，商留给下一位。
     for (int i = 0; i < maxLen; i++)
     {
-        int sum = a[i] + b[i] + jinwei;
+        int sum = a[i] + b[i] + carry;
         ans[i] = sum % 10;
         // 新的进位
-        jinwei = sum / 10;
+        carry = sum / 10;
     }
 
     // 如果处理到最高位后还有进位，就把它单独放到更高一位。
-    if (jinwei > 0)
+    if (carry > 0)
     {
-        ans[maxLen] = jinwei;
+        ans[maxLen] = carry;
         maxLen++;
     }
 
