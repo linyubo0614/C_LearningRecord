@@ -1,7 +1,4 @@
-/**
- * @file
- * @brief 从分数数组找最高分，并通过指针写回对应学号。
- */
+// 输入学生编号和分数，找到最高分，并同时给出拿到该分数的学生编号。
 #include <stdio.h>
 #include <stdlib.h>
 #define N 100  // 定义数组大小
@@ -23,21 +20,16 @@ void FindMax(int score[],long num[],int n, int pMaxScore, long pMaxNum)
 }
 */
 
-/**
- * @param score 分数数组。
- * @param num 与 score 按相同下标对应的学号数组。
- * @param n 有效记录数，调用方保证至少一条记录。
- * @param[out] pMaxScore 最高分输出地址。
- * @param[out] pMaxNum 最高分对应学号的输出地址。
- */
+// score 和 num 的同一位置属于同一个学生。最后两个参数是结果变量的地址，用于把两个结果写回 main。
 void FindMax(int score[],long num[],int n, int *pMaxScore, long *pMaxNum)
 {
    int    i;
+   // 先用第一位学生初始化结果，后面从第二位开始比较，所以至少要有一条记录。
    *pMaxScore = score[0];
    *pMaxNum = num[0];
-   // 后续记录须严格超过当前最高分才会更新，并列时保留先出现的记录。
    for (i=1; i<n; i++)
    {
+	// 只在遇到更高分时，才同时替换分数和编号；并列时保留更早输入的人。
 	if (score[i] > *pMaxScore)
 	{
       	  *pMaxScore = score[i];
@@ -55,14 +47,13 @@ int main()
     printf("How many students?");
     scanf("%d", &n);
     printf("Input student's ID and score:\n");
-    // 两个数组的同一下标共同表示一条记录，输入人数须在 1 至 N 之间。
     for (i=0; i<n; i++)
     {
         scanf("%ld%d", &num[i], &score[i]); /* 字母d前为字母1 */
     }
 
     //FindMax(score, num, n, maxScore, maxNum); /* 按值调用函数。错误代码 */
-    // 取两个结果变量的地址，让函数同时更新调用方的分数和学号。
+    // 调用时写 &maxScore 和 &maxNum，让函数拿到能修改这两个变量的地址。
     FindMax(score, num, n, &maxScore, &maxNum);
 
     printf("maxScore = %d, maxNum = %ld\n", maxScore, maxNum);

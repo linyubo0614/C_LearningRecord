@@ -1,7 +1,4 @@
-/**
- * @file
- * @brief 对照二维数组的行指针写法和线性下标写法。
- */
+// 这个例子把二维数组按行读入和打印，展示几种传递同一块数组的方法。
 //输入一个3行4列的二维数组，然后输出这个二维数组的元素值
 #include <stdio.h>
 #define M 3
@@ -37,27 +34,21 @@ void OutputArray(int p[][N],int m, int n)
 
 
 //方法2
-/**
- * @param p 指向整行的指针，每行固定含 N 个 int。
- * @param m 要读取的行数。
- * @param n 每行要读取的列数，须小于或等于 N。
- */
+// 这里的 p 指向一整行，每行固定有 N 个整数。因此 p 加 1 会跳到下一行。
 void InputArray(int (*p)[N],int m, int n)
 {
     int i,j;
+    // 外层选择第 i 行，内层从该行第一列走到第 n 列。每一行的列下标重新从 0 开始。
     for(i=0;i<m;i++)
     {
         for(j=0;j<n;j++)
         {
-            // p + i 跨过 i 个完整的行。取第 i 行后加 j 得到元素地址。
+            // 先用 p+i 找到第 i 行，取出这一行，再加 j 得到第 j 列的地址，交给 scanf 写值。
             scanf("%d",*(p+i)+j);
         }
     }
 }
 
-/**
- * @brief 按行输出矩阵，每个元素的最小字段宽度为 4。
- */
 void OutputArray(int (*p)[N],int m, int n)
 {
     int i,j;
@@ -65,6 +56,7 @@ void OutputArray(int (*p)[N],int m, int n)
     {
         for(j=0;j<n;j++)
         {
+            // 在元素地址前再加一个 *，就得到可以打印的整数。%4d 给每个数字至少留 4 个字符宽。
             printf("%4d",*(*(p+i)+j));
         }
         printf("\n");
@@ -109,8 +101,7 @@ int main()
     //OutputArray(arr, M, N);  // 输出数组元素
 
     //方法3
-    // 调试观察：*arr 在实参位置转换为 int *，当前启用的函数期望 int (*)[N]。
-    // 可对照上方以 arr 为实参的写法以及已注释的线性访问版本。
+    // 这里传的是首个整数的地址，当前函数却要求一整行的地址。
     InputArray(*arr, M, N);   // 输入数组元素
     OutputArray(*arr, M, N);  // 输出数组元素
 

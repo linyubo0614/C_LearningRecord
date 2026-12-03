@@ -1,15 +1,8 @@
-/**
- * @file
- * @brief 通过真因数和的双向关系查找亲和数对。
- */
+// 查找真因数之和互相等于对方的两个整数。
 #include <stdio.h>
 #include <math.h>
 
 // 计算并返回一个数的真因数之和（不含自身）
-/**
- * @param num 待检查整数。
- * @return 真因数之和，num 小于或等于 1 时返回 0。
- */
 int sum_of_divisors(int num)
 {
     if (num <= 1)
@@ -19,7 +12,7 @@ int sum_of_divisors(int num)
     // 一对分解组合必定有其中一个数字小于该数字的根号（反证法可知）
     int limit = (int)sqrt(num);
 
-    // 上界包含平方根，以覆盖完全平方数的因子。
+    // 只查到平方根；找到小因数时，用原数除以它得到配对的大因数。
     for (int i = 2; i <= limit; i++)
     {
         if (num % i == 0)
@@ -28,6 +21,7 @@ int sum_of_divisors(int num)
             sum += i;
 
             // 两个因子相同的话不重复计入
+            // 两个因数相等时只加一次。
             if (i != (num / i))
             {
                 // 加上配对的另一个因数
@@ -44,12 +38,13 @@ int main()
     scanf("%d", &n);
     for (int a = 2; a <= n; a++)
     {
+        // 每个 a 只有一个可能的伙伴 b，先算出它，再检查范围和反向关系。
         int b = sum_of_divisors(a);
 
         // 条件：b在范围内，且b大于a（确保小的在前且不重复输出）
+        // 要求 b 大于 a，这样数对只会按从小到大的顺序打印一次。
         if (b > a && b < n)
         {
-            // 第一次求和得到候选伙伴，第二次求和验证它能否回到 a。
             if (sum_of_divisors(b) == a)
             {
                 printf("(%d,%d)\n", a, b);

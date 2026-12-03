@@ -1,7 +1,4 @@
-/**
- * @file
- * @brief 计算只含 1、2、3 的序列变为升序所需的最少交换次数。
- */
+// 数组只含 1、2、3。程序计算把它们排成升序，至少要交换多少对位置。
 #include <stdio.h>
 
 #define MAXN 1005
@@ -10,7 +7,7 @@ int main(void) {
     int n;
     int a[MAXN];
     int sorted[MAXN];
-    // 计数以元素值直接做下标，输入值域为 1 至 3。
+    // count[1]、count[2]、count[3] 分别记录三种数字出现的次数。
     int count[4] = {0};
 
     scanf("%d", &n);
@@ -21,6 +18,7 @@ int main(void) {
 
     // 目标数组
     int index = 0;
+    // 按照计数先写所有的 1，再写 2 和 3，就得到最终应该排成的样子。
     for (int value = 1; value <= 3; value++) 
     {
         for (int i = 0; i < count[value]; i++)
@@ -30,7 +28,7 @@ int main(void) {
     }
 
     // 错位
-    // mis[x][y] 表示目标值为 y 的位置上当前放了 x 的数量。
+    // mis[x][y] 记录当前位置放着 x、实际需要 y 的数量。
     int mis[4][4] = {0};
     for (int i = 0; i < n; i++) {
         if (a[i] != sorted[i]) {
@@ -54,13 +52,14 @@ int main(void) {
         int y=pairs[p][1];
 
         // 取出较小的
-        // 两种方向的错位每配对一次，就能用一次交换修正两个位置。
+        // 配对两种方向相反的错位，每交换一次就修正两个位置。
         int t=mis[x][y]<mis[y][x]?mis[x][y]:mis[y][x];
         ans+=t;
 
         mis[x][y]-=t;
         mis[y][x]-=t;
     }
+    // 从两个方向里扣除已经配对的位置后，把还错着的位置加起来。
     int remaining=0;
     for (int i=1;i<=3;i++)
     {
@@ -73,7 +72,7 @@ int main(void) {
         }
     }
 
-    // 双向错位抵消后，剩余错位只能组成三元环，每个环需要两次交换。
+    // 剩余错位每三个组成一组，每组需要交换两次。
     ans+=(remaining/3)*2;
 
     printf("%d\n",ans);

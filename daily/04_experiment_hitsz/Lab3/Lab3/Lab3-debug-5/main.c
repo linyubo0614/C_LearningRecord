@@ -1,7 +1,4 @@
-/**
- * @file
- * @brief 演示数组首元素地址、指针偏移及其解引用结果。
- */
+// 用三个指针观察数组地址。它们分别指向数组第一格、第一格、第二格。
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -14,10 +11,10 @@ int main()
         printf("score[%d] = %d\n", i, score[i]);
     printf("\n");
 
-    // score 在此表达式中转换为首元素指针，与显式的 &score[0] 指向相同位置。
+    // 数组名 score 在这里能当作第一格地址使用，所以 p1 与 p2 相同。
     int *p1 = score;
     int *p2 = &score[0];
-    // int 指针加 1 前进一个元素，p3 指向 score[1]。
+    // 指针加 1 跨过一个 int，指向数组第二项。
     int *p3 = p1+1;
 
     printf("p1 = %p\n", p1);
@@ -26,7 +23,7 @@ int main()
 
     printf("\n");
 
-    // 打印解引用结果可对照地址关系，前两个指针读取同一个元素。
+    // 在指针前加 *，可以读取它指向的元素。
     printf("*p1 = %d\n", *p1);
     printf("*p2 = %d\n", *p2);
     printf("*p3 = %d\n", *p3);

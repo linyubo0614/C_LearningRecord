@@ -1,16 +1,7 @@
-/**
- * @file
- * @brief 按兴趣值筛选前 k 个元素并返回其原数组下标。
- */
+// 找出兴趣值排在前 k 位的元素，输出它们在读入顺序中的位置，位置从 0 开始。
 #include <stdio.h>
 
 // 函数原型声明(函数的具体实现需要你在文件末尾完成)
-/**
- * @param interest 长度为 n 的兴趣值数组。
- * @param n 输入元素数。
- * @param k 需保留的元素数，调用方保证 1 <= k <= n。
- * @param top_k_index 容量至少为 k 的输出数组，写入从 0 开始的原下标。
- */
 void find_top_k_index(int *interest, int n, int k, int *top_k_index);
 
 int main() {
@@ -22,6 +13,7 @@ int main() {
     for (int i = 0; i < n; i++) {
         scanf("%d", &interest[i]);
     }
+    // 传入结果数组让函数填写。前 k 项有效，调用时需要保证 1 <= k <= n。
     int top_k_index[100];  // 其长度固定为 100，但实际上只需将返回结果写入到其前 k 个元素即可
     find_top_k_index(interest, n, k, top_k_index);
     for (int i = 0; i < k; i++) {
@@ -36,6 +28,7 @@ int main() {
 
 // 你需要实现的函数
 void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
+    // 先把最早出现的 k 个位置当作候选。数组存的是位置，用这些位置去原数组里取分数。
     for (int i = 0; i < k; i++) {
         top_k_index[i] = i;
     }
@@ -43,9 +36,9 @@ void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
     // 对前 k 个索引按兴趣值降序排序
     for (int i = 0; i < k - 1; i++) 
     {
+        // 相邻的两个候选若左边分数小，就交换它们的位置。每一轮把较小的候选往右推。
         for (int j = 0; j < k - 1 - i; j++) 
         {
-            // 仅在严格小于时交换，保留初始候选中同分元素的相对顺序。
             if (interest[top_k_index[j]] < interest[top_k_index[j + 1]]) {
                 int t = top_k_index[j];
                 top_k_index[j] = top_k_index[j + 1];
@@ -54,15 +47,14 @@ void find_top_k_index(int *interest, int n, int k, int *top_k_index) {
         }
     }
 
-    // 候选表始终按兴趣值降序排列，所以末项就是当前入选阈值。
+    // 候选按高分到低分排列。候选表的末项最容易被后来的人超过。
     for (int i = k; i < n; i++) 
     {
-        // 新分数必须严格超过阈值才可替换末项。同分候选已经在表中时，后来的同分元素无法挤掉它。
         if (interest[i] > interest[top_k_index[k-1]]) 
         {
             top_k_index[k-1] = i;
 
-            // 替换发生在末尾，其余项此前已有序，只需让新下标向前移动。
+            // 新候选先放在末尾，再和左边的人比较。比左边分数高就向前换一格，直到位置合适。
             for (int j = k-1; j > 0; --j) 
             {
                 if (interest[top_k_index[j]]>interest[top_k_index[j - 1]])

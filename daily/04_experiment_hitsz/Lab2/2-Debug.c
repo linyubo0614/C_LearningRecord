@@ -1,7 +1,4 @@
-/**
- * @file
- * @brief 通过级数求值练习函数调用和数值调试。
- */
+// 用级数近似圆周率，并观察函数里的计算问题。
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -11,11 +8,11 @@ int multi(int n);
 int main()
 {
     int i;
-    // sum 以常数项 1 起步，eps 是判断是否继续求下一项的阈值。
+    // 先把常数项 1 放到 sum 里，item 保存上一项，eps 是判断是否继续的阈值。
     double sum=1,item=1,eps=1e-6;
     for(i=1;item>=eps;i++)
     {
-        // 调试观察：两个函数返回 int，因此此处先做整除，再把结果转换为 double。
+        // 两个返回值都是整数，除法先舍掉小数，再把结果存为 double。
         item=fact(i)/multi(2*i+1);
         sum=sum+item;
     }
@@ -23,10 +20,7 @@ int main()
     return 0;
 }
 
-/**
- * @brief 按累乘构造 n 的阶乘。
- * @note 当前 res 在第一次参与乘法之前没有初始化，可在调试器中观察。
- */
+// 这里打算从 1 乘到 n。调试时观察 res：它在第一次参与乘法前没有被赋值，所以无法保证得出阶乘。
 int fact(int n)
 {
     int i;
@@ -36,9 +30,7 @@ int fact(int n)
     return res;
 }
 
-/**
- * @brief 累乘从 3 到 n 的奇数，初始乘积为 1。
- */
+// 另一个函数从 3 开始每次增加 2，把遇到的奇数乘起来。res 从 1 开始，对乘积没有影响。
 int multi(int n)
 {
     int i;
